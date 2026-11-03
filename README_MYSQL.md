@@ -15,12 +15,12 @@ Archivo: `APIzza.Web/appsettings.json`
 La conexión preparada es:
 
 ```text
-Server=127.0.0.1;Port=3306;Database=apizza;User=root;Password=CAMBIAR_ESTO;SslMode=None;
+Server=127.0.0.1;Port=3306;Database=5to_apizza;User=root;Password=CAMBIAR_ESTO;SslMode=None;
 ```
 
 - `Server=127.0.0.1`: MySQL está en tu propia PC (equivale a `localhost`).
 - `Port=3306`: puerto habitual de MySQL.
-- `Database=apizza`: base creada por `schema.sql`.
+- `Database=5to_apizza`: base creada por `schema.sql`.
 - `User=root`: usuario de MySQL.
 - `Password=...`: reemplazá `CAMBIAR_ESTO` por la contraseña que configuraste al instalar MySQL.
 
@@ -44,3 +44,11 @@ La web mostrará una URL como `http://localhost:xxxx`. **Ese `localhost` es el s
 - Se crea el pedido en `Pedidos`.
 - Cada pizza y cantidad del pedido se guarda en `ItemsPedido`.
 - Las pizzas nuevas cargadas desde **Agregar pizza** se guardan en `Pizzas` y aparecen en la categoría seleccionada.
+
+## 6. Cuenta de administrador
+
+Solo el admin puede agregar pizzas: a los demás usuarios ni se les muestra el botón, y si escriben la URL `/Pizzas/Crear` a mano los redirige (sin sesión → inicio de sesión; con sesión de cliente → "Acceso denegado").
+
+- Al arrancar, la web crea la cuenta admin con los datos de `appsettings.json` → sección `Admin` (por defecto `admin@apizza.local` / `Admin1234!`). **Cambiá esa contraseña antes de entregar o publicar.**
+- Si la tabla `Clientes` ya existía sin la columna `Rol`, la web la agrega sola. También podés hacerlo a mano con `database/agregar_rol_admin.sql`.
+- Los usuarios que se registran desde la web siempre quedan como `cliente`.

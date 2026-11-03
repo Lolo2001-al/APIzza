@@ -1,6 +1,7 @@
 using APIzza.Web.Data;
 using APIzza.Web.Models;
 using APIzza.Web.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -40,7 +41,8 @@ public class PizzasController : Controller
         return View(modelo);
     }
 
-    // GET /Pizzas/Crear
+    // GET /Pizzas/Crear  -> solo admin
+    [Authorize(Roles = Roles.Admin)]
     public IActionResult Crear(string? categoria)
     {
         var categoriasValidas = new[] { "clasica", "especial", "vegetariana" };
@@ -51,7 +53,8 @@ public class PizzasController : Controller
         return View(new PizzaCrearViewModel { Categoria = categoriaInicial });
     }
 
-    // POST /Pizzas/Crear
+    // POST /Pizzas/Crear  -> solo admin (se valida acá también, no alcanza con esconder el botón)
+    [Authorize(Roles = Roles.Admin)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Crear(PizzaCrearViewModel modelo)

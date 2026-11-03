@@ -19,7 +19,7 @@
                     <small>@Model.Lineas[i].Descripcion</small>
                 </div>
                 <span class="precio">$@Model.Lineas[i].Precio.ToString("N0")</span>
-                <input type="number" asp-for="Lineas[i].Cantidad" min="0" max="20" class="cantidad" />
+                <input type="number" asp-for="Lineas[i].Cantidad" min="0" max="20" class="cantidad campo-corto" />
                 <span asp-validation-for="Lineas[i].Cantidad" class="error"></span>
             </div>
         }
@@ -27,14 +27,6 @@
 
     <section class="caja">
         <h2>2. Tus datos</h2>
-
-        <label asp-for="Nombre"></label>
-        <input asp-for="Nombre" />
-        <span asp-validation-for="Nombre" class="error"></span>
-
-        <label asp-for="Email"></label>
-        <input asp-for="Email" />
-        <span asp-validation-for="Email" class="error"></span>
 
         <label asp-for="Telefono"></label>
         <input asp-for="Telefono" type="tel" />

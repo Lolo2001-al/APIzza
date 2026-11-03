@@ -1,6 +1,8 @@
 using APIzza.Web.Data;
 using APIzza.Web.Models;
+using System.Security.Claims;
 using APIzza.Web.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,10 +12,14 @@ namespace APIzza.Web.Controllers;
 public class PedidosController : Controller
 {
     private readonly ApizzaDbContext _contexto;
+    private readonly ILogger<PedidosController> _logger;
+    private readonly IWebHostEnvironment _entorno;
 
-    public PedidosController(ApizzaDbContext contexto)
+    public PedidosController(ApizzaDbContext contexto, ILogger<PedidosController> logger, IWebHostEnvironment entorno)
     {
         _contexto = contexto;
+        _logger = logger;
+        _entorno = entorno;
     }
 
     // GET /Pedidos  -> lista de pedidos, del mas nuevo al mas viejo
@@ -45,13 +51,18 @@ public class PedidosController : Controller
     }
 
     // GET /Pedidos/Crear  (o /Pedidos/Crear?pizzaId=2 para venir con una pizza elegida)
+    // Hay que haber iniciado sesión: el nombre y el email salen de la cuenta.
+    [Authorize]
     public async Task<IActionResult> Crear(int? pizzaId)
     {
         var pizzas = await _contexto.Pizzas.OrderBy(p => p.Id).ToListAsync();
+        var clienteActual = await ObtenerClienteActualAsync();
 
         // Convertimos el Model (Pizza) en lineas del formulario (ViewModel)
         var modelo = new PedidoViewModel
         {
+            Telefono = clienteActual?.Telefono,          // se rellenan con lo que ya guardó en su cuenta
+            Direccion = clienteActual?.Direccion ?? string.Empty,
             Lineas = pizzas.Select(p => new LineaPedidoViewModel
             {
                 PizzaId = p.Id,
@@ -66,6 +77,7 @@ public class PedidosController : Controller
     }
 
     // POST /Pedidos/Crear  -> el formulario llega ya convertido en un PedidoViewModel (model binding)
+    [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Crear(PedidoViewModel modelo)
@@ -93,18 +105,27 @@ public class PedidosController : Controller
             return View(modelo);
         }
 
-        // Cliente: si el email ya existe se reutiliza
-        var cliente = await _contexto.Clientes.FirstOrDefaultAsync(c => c.Email == modelo.Email);
-        if (cliente == null)
-        {
-            cliente = new Cliente { Email = modelo.Email };
-            _contexto.Clientes.Add(cliente);
-        }
-        cliente.Nombre = modelo.Nombre;
+        // Cliente: el de la sesión iniciada (su nombre y email ya los tenemos de la cuenta)
+        var cliente = await ObtenerClienteActualAsync();
+        if (cliente == null) return Challenge();
+
         cliente.Telefono = modelo.Telefono;
         cliente.Direccion = modelo.Direccion;
 
-        var pedido = new Pedido { Cliente = cliente };
+        // Paso 1: guardar teléfono y dirección en la cuenta (UPDATE en Clientes)
+        try
+        {
+            await _contexto.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex)
+        {
+            ModelState.AddModelError(string.Empty, MensajeDeError(ex, "tus datos de contacto"));
+            await CompletarLineasAsync(modelo);
+            return View(modelo);
+        }
+
+        // Paso 2: guardar el pedido y sus items (INSERT en Pedidos e ItemsPedido)
+        var pedido = new Pedido { ClienteId = cliente.Id };
 
         foreach (var linea in elegidas)
         {
@@ -119,11 +140,69 @@ public class PedidosController : Controller
         }
 
         _contexto.Pedidos.Add(pedido);
-        await _contexto.SaveChangesAsync();
+        try
+        {
+            await _contexto.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex)
+        {
+            ModelState.AddModelError(string.Empty, MensajeDeError(ex, "el pedido"));
+            await CompletarLineasAsync(modelo);
+            return View(modelo);
+        }
 
         // TempData sobrevive a la redireccion (patron Post/Redirect/Get)
         TempData["Mensaje"] = $"¡Pedido #{pedido.Id} confirmado!";
         return RedirectToAction(nameof(Detalles), new { id = pedido.Id });
+    }
+
+    // POST /Pedidos/CambiarEstado  -> solo admin: pendiente, cancelado o entregado
+    [Authorize(Roles = Roles.Admin)]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CambiarEstado(int id, string? estado)
+    {
+        if (estado is null || !EstadosPedido.Todos.Contains(estado))
+        {
+            TempData["Mensaje"] = "Ese estado no es válido.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        Pedido? pedido = await _contexto.Pedidos.FindAsync(id);
+        if (pedido == null)
+        {
+            return NotFound();
+        }
+
+        pedido.Estado = estado;
+        try
+        {
+            await _contexto.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex)
+        {
+            TempData["Mensaje"] = MensajeDeError(ex, $"el estado del pedido #{pedido.Id}");
+            return RedirectToAction(nameof(Index));
+        }
+
+        TempData["Mensaje"] = $"El pedido #{pedido.Id} ahora está {estado}.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Si MySQL rechaza un guardado: queda en el log y, en desarrollo, se muestra el motivo real en pantalla
+    private string MensajeDeError(DbUpdateException ex, string queGuardaba)
+    {
+        _logger.LogError(ex, "No se pudo guardar {Que}", queGuardaba);
+        return _entorno.IsDevelopment()
+            ? $"No se pudo guardar {queGuardaba}. Motivo de MySQL: {ex.GetBaseException().Message}"
+            : $"No pudimos guardar {queGuardaba}. Probá de nuevo en unos minutos.";
+    }
+
+    // Busca en la base al cliente que tiene la sesión iniciada (el id viaja en el JWT)
+    private async Task<Cliente?> ObtenerClienteActualAsync()
+    {
+        string? idTexto = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return int.TryParse(idTexto, out int id) ? await _contexto.Clientes.FindAsync(id) : null;
     }
 
     // Vuelve a cargar nombre/precio de cada linea (solo se postean PizzaId y Cantidad)

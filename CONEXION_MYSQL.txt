@@ -9,12 +9,12 @@ CONEXIÓN MYSQL DE APIzza
 4) Reemplazar CAMBIAR_ESTO por la contraseña de tu usuario root.
 
 Cadena completa preparada:
-Server=127.0.0.1;Port=3306;Database=apizza;User=root;Password=CAMBIAR_ESTO;SslMode=None;
+Server=127.0.0.1;Port=3306;Database=5to_apizza;User=root;Password=CAMBIAR_ESTO;SslMode=None;
 
 HOST MYSQL: 127.0.0.1
 HOST MYSQL EQUIVALENTE: localhost
 PUERTO: 3306
-BASE: apizza
+BASE: 5to_apizza
 USUARIO: root
 
 IMPORTANTE:

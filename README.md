@@ -28,7 +28,7 @@ APIzza/
 Requiere **MySQL Server 8.x o superior** y el servicio de MySQL iniciado. No hace falta XAMPP ni Docker.
 
 1. Abrí MySQL Workbench o la consola de MySQL.
-2. Ejecutá `database/schema.sql`. Este script crea `apizza` y sus tablas.
+2. Ejecutá `database/schema.sql`. Este script crea `5to_apizza` y sus tablas.
 3. Ejecutá `database/inserts.sql`. Carga las cinco pizzas, un cliente y un pedido de prueba.
 
 > `schema.sql` elimina y recrea las tablas. No lo vuelvas a ejecutar si ya tenés datos que quieras conservar.
@@ -38,14 +38,14 @@ Requiere **MySQL Server 8.x o superior** y el servicio de MySQL iniciado. No hac
 Archivo: `APIzza.Web/appsettings.json`
 
 ```text
-Server=127.0.0.1;Port=3306;Database=apizza;User=root;Password=CAMBIAR_ESTO;SslMode=None;
+Server=127.0.0.1;Port=3306;Database=5to_apizza;User=root;Password=CAMBIAR_ESTO;SslMode=None;
 ```
 
 Significado de cada parte:
 
 - `Server=127.0.0.1`: MySQL está en tu propia computadora. Es equivalente a `localhost`.
 - `Port=3306`: puerto habitual del servidor MySQL.
-- `Database=apizza`: base que crean los scripts SQL.
+- `Database=5to_apizza`: base que crean los scripts SQL.
 - `User=root`: usuario de MySQL.
 - `Password=CAMBIAR_ESTO`: reemplazalo por la contraseña que elegiste al instalar MySQL.
 

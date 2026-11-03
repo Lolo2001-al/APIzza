@@ -8,15 +8,6 @@ namespace APIzza.Web.ViewModels;
 /// </summary>
 public class PedidoViewModel
 {
-    [Required(ErrorMessage = "Ingresá tu nombre")]
-    [Display(Name = "Nombre")]
-    public string Nombre { get; set; } = string.Empty;
-
-    [Required(ErrorMessage = "Ingresá tu email")]
-    [EmailAddress(ErrorMessage = "El email no es válido")]
-    [Display(Name = "Email")]
-    public string Email { get; set; } = string.Empty;
-
     [Display(Name = "Teléfono")]
     public string? Telefono { get; set; }
 

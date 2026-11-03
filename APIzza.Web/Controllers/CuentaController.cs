@@ -44,7 +44,8 @@ public class CuentaController : Controller
         {
             Nombre = modelo.Nombre.Trim(),
             Email = email,
-            Direccion = ""
+            Direccion = "",
+            Rol = Roles.Cliente   // nadie puede registrarse como admin desde la web
         };
         cliente.PasswordHash = _hasher.HashPassword(cliente, modelo.Contrasena);
         _contexto.Clientes.Add(cliente);
@@ -88,6 +89,14 @@ public class CuentaController : Controller
         return RedirectToAction("Index", "Home");
     }
 
+    // GET /Cuenta/AccesoDenegado  -> a donde se manda a quien no tiene permiso (por ejemplo, un cliente que entra a Agregar pizza)
+    [HttpGet]
+    public IActionResult AccesoDenegado()
+    {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        return View();
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult CerrarSesion()
@@ -107,7 +116,8 @@ public class CuentaController : Controller
         {
             new Claim(ClaimTypes.NameIdentifier, cliente.Id.ToString()),
             new Claim(ClaimTypes.Name, cliente.Nombre),
-            new Claim(ClaimTypes.Email, cliente.Email)
+            new Claim(ClaimTypes.Email, cliente.Email),
+            new Claim(ClaimTypes.Role, cliente.Rol)
         };
         var token = new JwtSecurityToken(
             issuer: _configuracion["Jwt:Issuer"],

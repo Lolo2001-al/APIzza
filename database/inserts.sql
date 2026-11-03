@@ -1,7 +1,7 @@
 -- APIzza - datos iniciales
 -- Ejecutar este archivo DESPUÉS de schema.sql.
 
-USE apizza;
+USE 5to_apizza;
 
 INSERT INTO Pizzas (Nombre, Descripcion, Precio, Categoria) VALUES
 ('Muzzarella', 'La clásica de siempre: salsa de tomate y muzzarella extra', 6500.00, 'clasica'),

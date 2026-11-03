@@ -1,7 +1,7 @@
 -- APIzza - consultas para VER los datos en DBeaver
 -- Ejecutar una por una (seleccionar la consulta y Ctrl+Enter)
 
-USE apizza;
+USE 5to_apizza;
 
 -- 1) Menú completo de pizzas (con precios y categoría)
 SELECT Id, Nombre, Precio, Categoria, Descripcion

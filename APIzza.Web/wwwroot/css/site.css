@@ -253,3 +253,14 @@ main.contenedor { padding-top: 30px; padding-bottom: 90px; min-height: 70vh; }
 .formulario label { margin-top:8px; font-weight:600; }
 .formulario button { align-self:flex-start; margin-top:12px; cursor:pointer; }
 .errores { color:#b42318; font-size:.9rem; }
+
+/* Barras angostas (como las del formulario de datos) */
+.formulario input.campo-corto, .formulario select.campo-corto { max-width: 480px; }
+.formulario input.cantidad { text-align: left; }
+
+/* Estado del pedido: colores y selector del admin */
+.estado-cancelado { background: #fde4e1; color: #8a2a1c; }
+.estado-entregado { background: #dcefe2; color: #234d33; }
+.form-estado { display: flex; align-items: center; gap: 8px; margin: 0; }
+.form-estado select { padding: 7px 10px; border: 1px solid #cecfc6; border-radius: 7px; background: #fff; font: inherit; cursor: pointer; }
+.form-estado .btn { padding: 7px 14px; min-height: 0; font-size: .82rem; margin: 0; }

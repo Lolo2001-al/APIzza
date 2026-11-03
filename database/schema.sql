@@ -2,11 +2,11 @@
 -- Ejecutar este archivo PRIMERO.
 -- Compatible con MySQL 8.x y pensado para ejecutarse completo desde DBeaver.
 
-CREATE DATABASE IF NOT EXISTS apizza
+CREATE DATABASE IF NOT EXISTS 5to_apizza
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_0900_ai_ci;
 
-USE apizza;
+USE 5to_apizza;
 
 SET FOREIGN_KEY_CHECKS = 0;
 
@@ -34,6 +34,7 @@ CREATE TABLE Clientes (
     PasswordHash VARCHAR(500) NULL,
     Telefono VARCHAR(40) NULL,
     Direccion VARCHAR(250) NOT NULL,
+    Rol VARCHAR(20) NOT NULL DEFAULT 'cliente',
     PRIMARY KEY (Id),
     UNIQUE KEY UX_Clientes_Email (Email)
 ) ENGINE=InnoDB;

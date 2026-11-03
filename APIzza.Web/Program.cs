@@ -34,6 +34,20 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 if (contexto.Request.Cookies.TryGetValue("APIzza.Auth", out var jwt))
                     contexto.Token = jwt;
                 return Task.CompletedTask;
+            },
+            // Sin sesión iniciada -> lo mandamos a iniciar sesión y vuelve a la página que quería
+            OnChallenge = contexto =>
+            {
+                contexto.HandleResponse();
+                string destino = Uri.EscapeDataString(contexto.Request.Path + contexto.Request.QueryString);
+                contexto.Response.Redirect($"/Cuenta/IniciarSesion?returnUrl={destino}");
+                return Task.CompletedTask;
+            },
+            // Con sesión pero sin el rol necesario (cliente en una página de admin)
+            OnForbidden = contexto =>
+            {
+                contexto.Response.Redirect("/Cuenta/AccesoDenegado");
+                return Task.CompletedTask;
             }
         };
     });
@@ -44,7 +58,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var contexto = scope.ServiceProvider.GetRequiredService<ApizzaDbContext>();
-    SeedData.Inicializar(contexto);
+    SeedData.Inicializar(contexto, app.Configuration);
 }
 
 app.UseStaticFiles();

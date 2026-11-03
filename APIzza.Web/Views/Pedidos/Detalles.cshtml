@@ -9,7 +9,7 @@
     <p><strong>Cliente:</strong> @Model.Cliente?.Nombre (@Model.Cliente?.Email)</p>
     <p><strong>Dirección:</strong> @Model.Cliente?.Direccion</p>
     <p><strong>Fecha:</strong> @Model.CreadoEn.ToString("dd/MM/yyyy HH:mm")</p>
-    <p><strong>Estado:</strong> <span class="estado">@Model.Estado</span></p>
+    <p><strong>Estado:</strong> <span class="@("estado estado-" + Model.Estado)">@Model.Estado</span></p>
 </div>
 
 <div class="tabla-scroll">

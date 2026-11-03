@@ -30,7 +30,25 @@ else
                         <td>@pedido.Id</td>
                         <td>@pedido.CreadoEn.ToString("dd/MM/yyyy HH:mm")</td>
                         <td>@pedido.Cliente?.Nombre</td>
-                        <td><span class="estado">@pedido.Estado</span></td>
+                        <td>
+                            @if (User.IsInRole(Roles.Admin))
+                            {
+                                <form asp-action="CambiarEstado" method="post" class="form-estado">
+                                    <input type="hidden" name="id" value="@pedido.Id" />
+                                    <select name="estado" aria-label="Estado del pedido @pedido.Id">
+                                        @foreach (var opcion in EstadosPedido.Todos)
+                                        {
+                                            <option value="@opcion" selected="@(opcion == pedido.Estado)">@opcion</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn">Guardar</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="@("estado estado-" + pedido.Estado)">@pedido.Estado</span>
+                            }
+                        </td>
                         <td>$@pedido.Total.ToString("N0")</td>
                         <td><a asp-action="Detalles" asp-route-id="@pedido.Id">Ver</a></td>
                     </tr>

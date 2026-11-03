@@ -14,7 +14,10 @@
             <nav class="navegacion" aria-label="Navegación principal">
                 <a asp-controller="Home" asp-action="Index">Inicio</a>
                 <a asp-controller="Pizzas" asp-action="Index">Menú</a>
-                <a asp-controller="Pizzas" asp-action="Crear">Agregar pizza</a>
+                @if (User.IsInRole(Roles.Admin))
+                {
+                    <a asp-controller="Pizzas" asp-action="Crear">Agregar pizza</a>
+                }
                 <a asp-controller="Pedidos" asp-action="Index">Pedidos</a>
             </nav>
             <div class="cuenta-nav">

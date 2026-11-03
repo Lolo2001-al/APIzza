@@ -96,3 +96,12 @@ La carga de nuevas pizzas usa `PizzasController.Crear`, crea un registro en `Piz
 - **¿Para qué sirve `_Layout.cshtml`?** Plantilla común (barra y pie); `@RenderBody()` es donde se inserta cada vista.
 - **¿Por qué `ValidateAntiForgeryToken`?** Protege el formulario POST contra CSRF.
 - **¿Por qué el precio se lee de la base y no del formulario?** Porque el navegador puede manipular lo que envía.
+
+## 7. Roles y autorización (cuenta admin)
+
+- **Qué hace:** solo el admin puede agregar pizzas. `Cliente` tiene una propiedad `Rol` (`admin` o `cliente`, constantes en `Models/Roles.cs`).
+- **Cómo se sabe quién es admin:** al iniciar sesión, `CuentaController.CrearCookieJwt` agrega el rol como *claim* dentro del JWT. En cada request, `Program.cs` valida el token y `User.IsInRole("admin")` consulta ese claim.
+- **Dos capas de protección:** (1) la **vista** esconde el enlace y el botón con `@if (User.IsInRole(Roles.Admin))`; (2) el **controlador** protege `Crear` (GET y POST) con `[Authorize(Roles = Roles.Admin)]`. Esconder el botón solo no alcanza: alguien podría escribir la URL o armar el POST a mano.
+- **Qué pasa si no es admin:** sin sesión, `OnChallenge` lo manda a iniciar sesión; con sesión de cliente, `OnForbidden` lo manda a `Cuenta/AccesoDenegado`.
+- **Seguridad del registro:** `RegistroViewModel` no tiene campo `Rol` y el controlador siempre guarda `cliente`, así nadie se hace admin desde el formulario.
+- **Autenticación vs. autorización:** autenticación = ¿quién sos? (login/JWT); autorización = ¿qué podés hacer? (roles).

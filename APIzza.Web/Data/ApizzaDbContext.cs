@@ -31,6 +31,7 @@ public class ApizzaDbContext : DbContext
             entity.Property(c => c.PasswordHash).HasMaxLength(500);
             entity.Property(c => c.Telefono).HasMaxLength(40);
             entity.Property(c => c.Direccion).HasMaxLength(250);
+            entity.Property(c => c.Rol).HasMaxLength(20);
         });
 
         modelBuilder.Entity<Pedido>(entity =>

@@ -20,11 +20,11 @@
         <span asp-validation-for="Descripcion" class="error"></span>
 
         <label asp-for="Precio"></label>
-        <input asp-for="Precio" type="number" min="0.01" step="0.01" />
+        <input asp-for="Precio" type="number" min="0.01" step="0.01" class="campo-corto" />
         <span asp-validation-for="Precio" class="error"></span>
 
         <label asp-for="Categoria"></label>
-        <select asp-for="Categoria">
+        <select asp-for="Categoria" class="campo-corto">
             <option value="clasica">Clásica</option>
             <option value="especial">Especial</option>
             <option value="vegetariana">Vegetariana</option>

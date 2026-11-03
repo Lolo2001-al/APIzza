@@ -9,5 +9,9 @@ public class Cliente
     public string? PasswordHash { get; set; }
     public string? Telefono { get; set; }
     public string Direccion { get; set; } = string.Empty;
+
+    /// <summary>admin o cliente. Solo el admin puede agregar pizzas.</summary>
+    public string Rol { get; set; } = Roles.Cliente;
+
     public List<Pedido> Pedidos { get; set; } = new();
 }
