@@ -1,0 +1,118 @@
+# Pruebas de la API de APIzza.
+# Funciona con la extensión "REST Client" de VS Code y con Visual Studio 2022+.
+# Primero levantá la app (dotnet run) y después tocá "Send Request" arriba de cada bloque.
+
+@host = http://localhost:5000
+
+### 1) Login como admin (el admin lo crea SeedData con los datos de appsettings.json)
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@apizza.local",
+  "contrasena": "Admin1234!"
+}
+
+### El token del login anterior se reutiliza solo en los pedidos de abajo
+@token = {{login.response.body.$.token}}
+
+### 2) Ver qué viaja dentro del token
+GET {{host}}/api/auth/yo
+Authorization: Bearer {{token}}
+
+### 3) Menú completo (público, no hace falta token)
+GET {{host}}/api/pizzas
+
+### 4) Filtrar por categoría
+GET {{host}}/api/pizzas?categoria=especial
+
+### 5) Una pizza
+GET {{host}}/api/pizzas/1
+
+### 6) Crear pizza (solo admin) -> 201 Created
+POST {{host}}/api/pizzas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Calabresa",
+  "descripcion": "Muzzarella, longaniza calabresa y morrón",
+  "precio": 8900,
+  "categoria": "especial"
+}
+
+### 7) Modificar pizza (solo admin) -> 204 No Content
+PUT {{host}}/api/pizzas/6
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Calabresa",
+  "descripcion": "Muzzarella, longaniza calabresa y morrón",
+  "precio": 9200,
+  "categoria": "especial"
+}
+
+### 8) Borrar pizza (solo admin) -> 204, o 409 si ya fue pedida
+DELETE {{host}}/api/pizzas/6
+Authorization: Bearer {{token}}
+
+### 9) Registrar un cliente nuevo -> 201 Created + token
+# @name registro
+POST {{host}}/api/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Cliente API",
+  "email": "clienteapi@apizza.local",
+  "contrasena": "Cliente1234!"
+}
+
+###
+@tokenCliente = {{registro.response.body.$.token}}
+
+### 10) Hacer un pedido como cliente -> 201 Created (el precio lo pone el servidor)
+POST {{host}}/api/pedidos
+Authorization: Bearer {{tokenCliente}}
+Content-Type: application/json
+
+{
+  "telefono": "1122334455",
+  "direccion": "Av. Corrientes 1234",
+  "items": [
+    { "pizzaId": 1, "cantidad": 2 },
+    { "pizzaId": 3, "cantidad": 1 }
+  ]
+}
+
+### 11) Mis pedidos (el cliente ve solo los suyos)
+GET {{host}}/api/pedidos
+Authorization: Bearer {{tokenCliente}}
+
+### 12) Todos los pedidos (el admin ve todos)
+GET {{host}}/api/pedidos
+Authorization: Bearer {{token}}
+
+### 13) Cambiar estado (solo admin): pendiente, cancelado o entregado
+PATCH {{host}}/api/pedidos/1/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "estado": "entregado"
+}
+
+### 14) Sin token -> 401 Unauthorized
+GET {{host}}/api/pedidos
+
+### 15) Cliente intentando crear pizza -> 403 Forbidden
+POST {{host}}/api/pizzas
+Authorization: Bearer {{tokenCliente}}
+Content-Type: application/json
+
+{
+  "nombre": "Intento",
+  "precio": 1,
+  "categoria": "clasica"
+}

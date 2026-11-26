@@ -1,5 +1,6 @@
 using System.Text;
 using APIzza.Web.Data;
+using APIzza.Web.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -10,6 +11,9 @@ builder.Services.AddControllersWithViews();
 var connectionString = builder.Configuration.GetConnectionString("ApizzaDb")
     ?? throw new InvalidOperationException("No se encontró ConnectionStrings:ApizzaDb en appsettings.json.");
 builder.Services.AddDbContext<ApizzaDbContext>(opciones => opciones.UseMySQL(connectionString));
+
+// Crea los JWT: lo usan la web (cookie) y la API (JSON)
+builder.Services.AddSingleton<TokenServicio>();
 
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Falta configurar Jwt:Key en appsettings.json.");
@@ -39,6 +43,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             OnChallenge = contexto =>
             {
                 contexto.HandleResponse();
+
+                // La API no redirige a una página: responde 401 y listo
+                if (contexto.Request.Path.StartsWithSegments("/api"))
+                {
+                    contexto.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return Task.CompletedTask;
+                }
+
                 string destino = Uri.EscapeDataString(contexto.Request.Path + contexto.Request.QueryString);
                 contexto.Response.Redirect($"/Cuenta/IniciarSesion?returnUrl={destino}");
                 return Task.CompletedTask;
@@ -46,7 +58,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             // Con sesión pero sin el rol necesario (cliente en una página de admin)
             OnForbidden = contexto =>
             {
-                contexto.Response.Redirect("/Cuenta/AccesoDenegado");
+                // La API deja el 403 tal cual; la web redirige a la página de acceso denegado
+                if (!contexto.Request.Path.StartsWithSegments("/api"))
+                    contexto.Response.Redirect("/Cuenta/AccesoDenegado");
                 return Task.CompletedTask;
             }
         };
